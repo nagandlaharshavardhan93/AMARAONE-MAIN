@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhumi Pooja | Sandhatri Group</title>
+<meta name="description" content="You are cordially invited to the Bhumi Pooja ceremony by Sandhatri Group.">
+
+<!-- Google Fonts: Playfair Display (headings) + Cormorant Garamond (accents) + Poppins (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- FAVICON: replace /assets/images/favicon.png with the Sandhatri Group / Amara One logo mark -->
+<link rel="icon" href="assets/images/favicon.png">
+
+<link rel="stylesheet" href="css/styles.css">
+
+<!-- Opening introduction screen — fully separate from the hero/site below.
+     Its own stylesheet so nothing here touches the existing site's CSS. -->
+<link rel="stylesheet" href="css/intro.css">
+
+<!-- Hero scene (illustrated building + sky + parallax) — its own stylesheet,
+     see css/hero.css + js/hero.js. -->
+<link rel="stylesheet" href="css/hero.css">
+</head>
+<body>
+
+<!-- ================= OPENING INTRODUCTION SCREEN =================
+     A completely separate full-viewport banner that plays once, before any
+     part of the real site (hero included) is visible or reachable. Pure
+     typography on a plain premium paper background — no photo, no kalasam.
+     Auto-dismisses after ~3s with no user interaction; see js/intro.js
+     (GSAP-driven staggered fade in/hold/fade out) and css/intro.css. Sits
+     above everything (z-index 10000) and removes itself from the DOM
+     afterward — nothing below is modified, reloaded, or navigated away from. -->
+<div class="intro-screen" id="intro-screen">
+  <!-- Background paper + grain live on their own layer so they can fade out
+       independently of the title below — the title hands off to the hero's
+       wordmark in place, it doesn't fade with the backdrop. -->
+  <div class="intro-bg" aria-hidden="true"></div>
+  <div class="intro-content">
+    <p class="intro-eyebrow intro-el">Sandhatri&nbsp;Group</p>
+
+    <h1 class="intro-title intro-el">
+      Amara&nbsp;One
+      <span class="intro-title-sheen" aria-hidden="true">Amara&nbsp;One</span>
+    </h1>
+
+    <div class="intro-divider intro-el" aria-hidden="true">
+      <span></span><i></i><span></span>
+    </div>
+
+    <p class="intro-tagline intro-el">A New Benchmark of Luxury Living</p>
+  </div>
+</div>
+
+<!-- ================= PRELOADER ================= -->
+<div class="preloader" id="preloader">
+  <div class="preloader-emblem">
+    <svg viewBox="0 0 100 100" width="64" height="64">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1"/>
+      <text x="50" y="62" text-anchor="middle" font-family="Playfair Display, serif" font-size="42" fill="currentColor">S</text>
+    </svg>
+  </div>
+  <div class="preloader-bar"><span></span></div>
+</div>
+
+<!-- Premium cursor-follower — a tight inner dot + a looser trailing ring
+     (see js/animations.js initCursor()), desktop-only, hidden on touch
+     devices via the (hover: none) CSS rule. -->
+<div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+
+<!-- ============== BACKGROUND MUSIC ==============
+     PLACEHOLDER AUDIO: replace assets/audio/background-music.mp3 with the final
+     production track (soft shehnai / veena / instrumental recommended). -->
+<audio id="bg-music" loop preload="none">
+  <source src="assets/audio/background-music.mp3" type="audio/mpeg">
+</audio>
+<button id="music-toggle" class="music-toggle" aria-label="Toggle background music">
+  <svg class="icon-sound-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9H4z"/></svg>
+  <svg class="icon-sound-off" viewBox="0 0 24 24" style="display:none"><path d="M4 9v6h4l5 5V4L8 9H4z"/><line x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2"/><line x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="2"/></svg>
+</button>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home">
+  <!-- Layered Background & Parallax Scene -->
+  <div class="hero-scene" id="hero-scene" aria-hidden="true">
+    <!-- Camera rig: everything below pans together as one "camera" during the
+         pinned scroll (see js/hero.js); each child also gets its own smaller
+         parallax offset on top of that shared pan for depth. -->
+    <div class="hero-camera" id="hero-camera">
+      <div class="hero-sky">
+        <div class="hero-sky-img" style="width: 100%; height: 100%; position: absolute; inset: 0;"></div>
+      </div>
+
+      <!-- Drifting ambient wisps, high in the sky -->
+      <div class="hero-layer hero-layer-clouds-far" data-depth=".2" style="position: absolute; inset: 0;">
+        <img class="hero-wisp" src="assets/images/cloud-wisp-a.png" alt="" style="top: 8%; left: 2%; width: 30%; max-width: 460px;">
+        <img class="hero-wisp" src="assets/images/cloud-wisp-b.png" alt="" style="top: 17%; right: 4%; width: 26%; max-width: 400px; transform: scaleX(-1);">
+        <img class="hero-wisp" src="assets/images/cloud-wisp-a.png" alt="" style="top: 3%; right: 24%; width: 18%; max-width: 260px; opacity: .6;">
+      </div>
+
+      <!-- Building — rendered cutout, anchored to the bottom of the scene,
+           sitting above the sky/far wisps but behind the cloud bank below,
+           so the near clouds cover its base as if it rises out of them. -->
+      <div class="hero-layer hero-building" data-depth=".1">
+        <img src="assets/images/building-amaraone.png" alt="Amara One" class="hero-building-img">
+      </div>
+
+      <!-- Backdrop Giant Wordmark -->
+      <div class="hero-wordmark" data-depth=".25">
+        <span class="hero-wordmark-glass">AMARA ONE</span>
+      </div>
+
+      <!-- Cloud bank, behind the front bank — sits low at rest, rises and
+           fades as you scroll through the pinned hero (see js/hero.js).
+           Real photographic-style cutouts (procedurally rendered, true
+           alpha) rather than the old CSS gradient puffs or the originally
+           supplied cloud PNGs, which had a checkerboard baked into their
+           pixels instead of real transparency. -->
+      <div class="hero-layer hero-clouds-back">
+        <img src="assets/images/cloud-bank-back.png" alt="" class="hero-cloud-bank-img">
+      </div>
+
+      <!-- Cloud bank, nearest layer — covers the building's base so it
+           reads as rising up out of the clouds. -->
+      <div class="hero-layer hero-clouds-front">
+        <img src="assets/images/cloud-bank-front.png" alt="" class="hero-cloud-bank-img">
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-vignette" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(250, 248, 245, 0) 60%, rgba(250, 248, 245, 0.4) 100%); pointer-events: none; z-index: 8;"></div>
+</section>
+
+<!-- ================= EVENT / ABOUT ================= -->
+<section class="section event-section" id="event">
+  <!-- Cloud-veil seam: a heavily blurred, soft-masked reuse of the hero's own
+       cloud-bank cutout straddling this section's top edge, so the hero's
+       clouds visually bleed/merge into this section's background instead of
+       handing off with a hard line. Fades in + drifts up slightly as this
+       section scrolls into view (see js/hero.js). -->
+  <div class="event-cloud-veil" aria-hidden="true">
+    <img src="assets/images/cloud-bank-front.png" alt="">
+  </div>
+  <div class="container">
+    <p class="section-eyebrow reveal">The Occasion</p>
+    <h2 class="section-title reveal">About the Ceremony</h2>
+    <div class="hero-divider reveal center"><span></span><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.5 7H22l-6 4.5L18.5 21 12 16.5 5.5 21 8 13.5 2 9h7.5z"/></svg><span></span></div>
+
+    <p class="event-description reveal">
+      Bhoomi Pooja is a traditional Hindu ceremony performed before the start of construction of a
+      house, building, temple, or any major project. It is conducted to seek the blessings of
+      Mother Earth (Bhumi Devi) and Lord Ganesha for success, prosperity, and the removal of
+      obstacles. During the ritual, prayers are offered, sacred mantras are chanted, and offerings
+      such as flowers, coconut, turmeric, kumkum, and fruits are made. Bhoomi Pooja symbolizes
+      respect for nature and is believed to bring peace, positivity, and good fortune to the
+      construction project.
+    </p>
+
+    <!-- COUNTDOWN TIMER -->
+    <div class="countdown" id="countdown" data-target="2026-08-17T11:46:00" style="margin: 0 auto 50px; max-width: 450px;">
+      <div class="countdown-item"><span class="countdown-num" id="cd-days">00</span><span class="countdown-label">Days</span></div>
+      <div class="countdown-item"><span class="countdown-num" id="cd-hours">00</span><span class="countdown-label">Hours</span></div>
+      <div class="countdown-item"><span class="countdown-num" id="cd-mins">00</span><span class="countdown-label">Minutes</span></div>
+      <div class="countdown-item"><span class="countdown-num" id="cd-secs">00</span><span class="countdown-label">Seconds</span></div>
+    </div>
+
+    <div class="info-cards">
+      <div class="info-card reveal">
+        <div class="info-card-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zM5 9h14v11H5V9z"/></svg>
+        </div>
+        <h3>Date</h3>
+        <p>August 17<sup>th</sup>, 2026</p>
+        <span class="info-card-sub">Monday</span>
+      </div>
+
+      <div class="info-card reveal">
+        <div class="info-card-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.4l4 2.4-.75 1.2L11 13V7h2z"/></svg>
+        </div>
+        <h3>Time</h3>
+        <p>11:46 AM</p>
+        <span class="info-card-sub">Muhurtham timing</span>
+      </div>
+
+      <div class="info-card reveal">
+        <div class="info-card-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z"/></svg>
+        </div>
+        <h3>Venue</h3>
+        <p>Sandhatri Amara One</p>
+        <span class="info-card-sub">Chinnakakani, Mangalagiri</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCHEDULE / TIMELINE ================= -->
+<section class="section schedule-section" id="schedule">
+  <div class="container">
+    <p class="section-eyebrow reveal">Order of Events</p>
+    <h2 class="section-title reveal">Event Schedule</h2>
+    <div class="hero-divider reveal center"><span></span><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.5 7H22l-6 4.5L18.5 21 12 16.5 5.5 21 8 13.5 2 9h7.5z"/></svg><span></span></div>
+
+    <!--
+      SCHEDULE PLACEHOLDER:
+      Only one confirmed time was supplied ("Monday, 11:46 AM"). The two rows
+      marked "PLACEHOLDER" below are illustrative wrapper items (arrival /
+      refreshments) commonly seen around such ceremonies — replace their times
+      and labels with the client's actual run-of-show, or delete them if not
+      applicable. Add more <div class="timeline-item"> blocks to extend.
+    -->
+    <div class="timeline">
+      <div class="timeline-fill" aria-hidden="true"></div>
+      <div class="timeline-item reveal">
+        <div class="timeline-time">10:30 AM</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <h4>Guest Arrival <span class="tag">placeholder</span></h4>
+          <p>Welcome &amp; seating for invitees.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal confirmed">
+        <div class="timeline-time">11:46 AM</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <h4>Bhumi Pooja Ceremony <span class="tag confirmed">confirmed</span></h4>
+          <p>Auspicious Muhurtham &mdash; the Bhoomi Pooja ritual begins.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="timeline-time">1:00 PM</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <h4>Refreshments <span class="tag">placeholder</span></h4>
+          <p>Lunch and refreshments for all guests.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VENUE / MAP ================= -->
+<section class="section venue-section" id="venue">
+  <div class="container">
+    <p class="section-eyebrow reveal">Join Us At</p>
+    <h2 class="section-title reveal">The Venue</h2>
+    <div class="hero-divider reveal center"><span></span><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.5 7H22l-6 4.5L18.5 21 12 16.5 5.5 21 8 13.5 2 9h7.5z"/></svg><span></span></div>
+
+    <div class="venue-grid">
+      <div class="venue-details reveal">
+        <h3>Sandhatri Amara One</h3>
+        <p class="venue-address">
+          Chinnakakani, Mangalagiri<br>
+          Haailand Road
+        </p>
+        <a class="btn btn-outline" href="https://maps.app.goo.gl/HvnFEyueS5JDQyrU7" target="_blank" rel="noopener">
+          Get Directions
+        </a>
+      </div>
+
+      <div class="venue-map reveal">
+        <!--
+          MAP EMBED PLACEHOLDER:
+          A goo.gl share link cannot be embedded directly in an iframe.
+          Replace the block below with the real embed code:
+          Google Maps -> Share -> Embed a map -> copy <iframe> src.
+          The current link is used as a "Get Directions" button above and
+          as the fallback overlay link here.
+        -->
+        <div class="map-placeholder">
+          <a href="https://maps.app.goo.gl/HvnFEyueS5JDQyrU7" target="_blank" rel="noopener" class="map-placeholder-inner">
+            <svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z"/></svg>
+            <span>View on Google Maps</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RSVP ================= -->
+<section class="section rsvp-section" id="rsvp">
+  <div class="container container-narrow">
+    <p class="section-eyebrow reveal">Kindly Respond</p>
+    <h2 class="section-title reveal">RSVP</h2>
+    <div class="hero-divider reveal center"><span></span><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.5 7H22l-6 4.5L18.5 21 12 16.5 5.5 21 8 13.5 2 9h7.5z"/></svg><span></span></div>
+    <p class="rsvp-intro reveal">We would be honored by your presence. Please let us know if you'll be joining the ceremony.</p>
+
+    <!--
+      RSVP FORM PLACEHOLDER:
+      This form currently only shows a client-side confirmation message via
+      JS (see js/script.js -> handleRsvpSubmit). Wire the <form> action up to
+      a real backend / service (e.g. Formspree, Getform, EmailJS, or your own
+      API endpoint) before shipping.
+    -->
+    <form class="rsvp-form reveal" id="rsvp-form" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="rsvp-name">Full Name</label>
+          <input type="text" id="rsvp-name" name="name" required placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label for="rsvp-guests">Number of Guests</label>
+          <input type="number" id="rsvp-guests" name="guests" min="1" max="10" value="1" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="rsvp-email">Email</label>
+          <input type="email" id="rsvp-email" name="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label for="rsvp-phone">Phone</label>
+          <input type="tel" id="rsvp-phone" name="phone" placeholder="+91 00000 00000">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Will you attend?</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="attending" value="yes" checked>
+            <span>Joyfully Accept</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="attending" value="no">
+            <span>Regretfully Decline</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="rsvp-message">Message (optional)</label>
+        <textarea id="rsvp-message" name="message" rows="3" placeholder="Your wishes..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-gold btn-block">Send RSVP</button>
+      <p class="form-success" id="form-success">Thank you! Your RSVP has been recorded. We look forward to celebrating with you.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="section contact-section" id="contact">
+  <div class="container">
+    <p class="section-eyebrow reveal">Get In Touch</p>
+    <h2 class="section-title reveal">Contact Us</h2>
+    <div class="hero-divider reveal center"><span></span><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.5 7H22l-6 4.5L18.5 21 12 16.5 5.5 21 8 13.5 2 9h7.5z"/></svg><span></span></div>
+
+    <!-- CONTACT PLACEHOLDER: replace phone/email with real Sandhatri Group contact details -->
+    <div class="contact-grid">
+      <a href="tel:+910000000000" class="contact-card reveal">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .7-.2 1L6.6 10.8z"/></svg>
+        <span>+91 00000 00000</span>
+      </a>
+      <a href="mailto:info@sandhatrigroup.com" class="contact-card reveal">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <span>info@sandhatrigroup.com</span>
+      </a>
+      <a href="https://maps.app.goo.gl/HvnFEyueS5JDQyrU7" target="_blank" rel="noopener" class="contact-card reveal">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z"/></svg>
+        <span>Chinnakakani, Mangalagiri</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="logo-seal">S</span>
+      <span class="logo-text">Sandhatri&nbsp;Group</span>
+    </div>
+    <p class="footer-tagline">Bhumi Pooja &middot; Sandhatri Amara One &middot; August 17, 2026</p>
+
+    <!-- SOCIAL LINKS PLACEHOLDER: replace # with real profile URLs -->
+    <div class="footer-social">
+      <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2c2.7 0 3 0 4.1.06 1.1.05 1.8.22 2.5.47.7.27 1.2.6 1.8 1.2.6.6.9 1.1 1.2 1.8.25.7.42 1.4.47 2.5.06 1.1.06 1.4.06 4.1s0 3-.06 4.1c-.05 1.1-.22 1.8-.47 2.5-.27.7-.6 1.2-1.2 1.8-.6.6-1.1.9-1.8 1.2-.7.25-1.4.42-2.5.47-1.1.06-1.4.06-4.1.06s-3 0-4.1-.06c-1.1-.05-1.8-.22-2.5-.47-.7-.27-1.2-.6-1.8-1.2-.6-.6-.9-1.1-1.2-1.8-.25-.7-.42-1.4-.47-2.5C2 15 2 14.7 2 12s0-3 .06-4.1c.05-1.1.22-1.8.47-2.5.27-.7.6-1.2 1.2-1.8.6-.6 1.1-.9 1.8-1.2.7-.25 1.4-.42 2.5-.47C9 2 9.3 2 12 2zm0 5a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zm5.2-8.4a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z"/></svg></a>
+      <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M13.5 21v-7.5H16l.5-3h-3V8.3c0-.87.24-1.46 1.5-1.46H16.6V4.14C16.3 4.1 15.3 4 14.1 4c-2.4 0-4 1.46-4 4.14V10.5H7.5v3H10V21h3.5z"/></svg></a>
+      <a href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.2-.1-1-.4-2-1.2-.7-.6-1.2-1.4-1.4-1.6-.1-.2 0-.4.1-.5l.4-.5c.1-.2.1-.3 0-.5-.1-.1-.5-1.3-.7-1.8-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.4-.3z"/></svg></a>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; <span id="footer-year"></span> Sandhatri Group. All rights reserved.</p>
+      <button id="back-to-top" class="back-to-top" aria-label="Back to top">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
+      </button>
+    </div>
+  </div>
+</footer>
+
+<!-- ============== CINEMATIC SCROLL ENGINE (CDN, third-party) ==============
+     GSAP + ScrollTrigger drive all scroll choreography; Lenis provides the
+     premium smooth-scroll feel. Loaded from CDN — if offline, js/animations.js
+     detects their absence and the site simply falls back to the plain CSS
+     reveals already wired in js/script.js, so nothing breaks without a
+     connection. Do not reorder: ScrollTrigger depends on gsap, animations.js
+     depends on all three. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.16/dist/lenis.min.js"></script>
+<!-- Opening introduction screen controller — fully independent of the
+     scripts below; see js/intro.js. Loaded first so scroll gets locked
+     before anything else runs. -->
+<script src="js/intro.js"></script>
+<script src="js/script.js"></script>
+<!-- Hero scene parallax + cinematic pin — loaded before animations.js so the
+     hero's ~220vh pin-spacer exists first; animations.js's own chapters
+     (event/schedule/venue/rsvp, each pinned too) measure their start
+     position at creation time, so they need the hero's reserved scroll
+     space to already be in the DOM to chain correctly after it. -->
+<script src="js/hero.js"></script>
+<script src="js/animations.js"></script>
+</body>
+</html>

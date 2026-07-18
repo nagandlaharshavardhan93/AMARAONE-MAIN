@@ -1,0 +1,15 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large media files
+*.mov
+*.mp4
+
+# Editor/IDE
+.claude/
+.vscode/
+.idea/
+
+# Misc
+skills-lock.json

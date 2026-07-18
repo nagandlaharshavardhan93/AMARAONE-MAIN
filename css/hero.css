@@ -1,0 +1,289 @@
+/* ==========================================================================
+   Bhumi Pooja Invitation — Redesigned Luxury Hero Section
+   A premium, full-bleed cinematic hero section.
+   Layers are arranged from back to front:
+     1. Plain daytime blue sky gradient, full-bleed
+     2. Slow-drifting ambient cloud wisps
+     3. Giant white/light-gold backdrop wordmark ("AMARA ONE")
+     4. Amara One building cutout, anchored to the bottom
+     5. Cloud bank (back + front) covering the building's base, rising and
+        fading on scroll to reveal it (see js/hero.js)
+   ========================================================================== */
+
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Background image filling the scene */
+.hero-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-sky-img {
+  will-change: transform;
+  /* Slight overscale gives the scroll parallax room to move without
+     ever exposing an edge — avoids seam/gap artifacts at the border. */
+  transform: scale(1.08);
+  transform-origin: center;
+  /* Plain daytime blue sky, lightly hazy toward the horizon (real
+     atmosphere lightens/whitens near the ground) — a clean backdrop for
+     the building + cloud-bank cutouts rather than the previous sunset photo. */
+  background-image: linear-gradient(180deg,
+    #2f6db0 0%,
+    #4a86c4 20%,
+    #6fa3d6 40%,
+    #9cc3e6 60%,
+    #c9e0f2 80%,
+    #eaf3fa 100%);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+}
+
+/* Camera rig: the single element the pinned scroll timeline pans upward.
+   Every layer inside inherits that pan, then adds its own parallax on top. */
+.hero-camera {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.hero-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* Drifting ambient wisps, high in the sky — thin, mostly-transparent cloud
+   cutouts (real alpha, procedurally rendered) rather than a flat gradient. */
+.hero-wisp {
+  position: absolute;
+  pointer-events: none;
+  height: auto;
+  opacity: 0.8;
+  filter: blur(1px);
+  will-change: transform;
+}
+
+/* Slow horizontal drift animations for cloud layers */
+@keyframes cloudDriftSlow {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(30px) translateY(-5px); }
+  100% { transform: translateX(0) translateY(0); }
+}
+@keyframes cloudDriftMedium {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-40px) translateY(8px); }
+  100% { transform: translateX(0) translateY(0); }
+}
+
+.hero-layer-clouds-far .hero-wisp:nth-of-type(1) {
+  animation: cloudDriftSlow 24s ease-in-out infinite;
+}
+.hero-layer-clouds-far .hero-wisp:nth-of-type(2) {
+  animation: cloudDriftMedium 28s ease-in-out infinite;
+  animation-delay: -5s;
+}
+
+/* Stacking order (back to front): sky (0) < ambient wisps (1) < wordmark (2)
+   < building (3) < cloud bank back (4) < cloud bank front (5). The building
+   sits in FRONT of the wordmark (so "AMARA ONE" reads as sitting behind the
+   tower, its middle letters occluded by the silhouette) but BEHIND both
+   cloud-bank layers, so the near clouds cover its base — the tower reads as
+   rising up out of the clouds. */
+.hero-layer-clouds-far { z-index: 1; }
+.hero-building { z-index: 3; }
+.hero-clouds-back { z-index: 4; }
+.hero-clouds-front { z-index: 5; }
+
+.hero-building,
+.hero-clouds-back,
+.hero-clouds-front {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.hero-building-img {
+  /* Starts smaller/lower at rest — see js/hero.js's pinned timeline, which
+     scales this up as the scene scrolls, so the tower visibly "grows"
+     upward into frame rather than just parallax-drifting. Bottom-anchored
+     so growth reads as rising up out of the ground, not expanding in place. */
+  width: min(1100px, 64vw);
+  height: auto;
+  display: block;
+  transform-origin: 50% 100%;
+  /* Grounds the tower against the sky with a soft contact shadow rather
+     than a hard cutout edge. */
+  filter: drop-shadow(0 25px 45px rgba(15, 25, 40, 0.35));
+}
+
+/* Real photographic-style cloud-bank cutouts (procedurally rendered, true
+   alpha edges — see project notes). Oversized and pushed down below the
+   hero's own bottom edge so each bank reads as a continuous cloud sea
+   rather than an isolated shape sitting on the floor. */
+.hero-cloud-bank-img {
+  width: 145%;
+  max-width: none;
+  height: auto;
+  display: block;
+  flex-shrink: 0;
+}
+.hero-clouds-back .hero-cloud-bank-img {
+  transform: translateY(38%);
+  opacity: 0.92;
+}
+.hero-clouds-front .hero-cloud-bank-img {
+  width: 165%;
+  transform: translateY(30%);
+}
+
+/* Giant backdrop wordmark. top:22% is its final resting spot in the hero's
+   upper-middle, clear of the building — this is only the plain-CSS/no-JS
+   fallback value though: normally js/intro.js crossfades this in at wherever
+   .intro-title happens to be sitting (a different spot), then glides it up to
+   this exact same 22% right after, as one more "coming into place" motion —
+   see the tl.to(heroWordmarkLayer, {top:'22%',...}) call there. Keep the two
+   in sync if this changes. As the scene scrolls, the building grows up to
+   meet/pass it while this recedes (shrinks) — see js/hero.js. */
+.hero-wordmark {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+}
+
+/* Same embossed cream/gold/brown family as .intro-title (see intro.css),
+   just duller/lower-contrast — a muted echo of the opening page's title
+   rather than an exact match, since it's on a similarly light background
+   here and needs to read as its own, quieter version. */
+.hero-wordmark-glass {
+  display: inline-block;
+  font-family: var(--serif);
+  font-weight: 800;
+  /* Matches .intro-title's exact font-size/line-height formula (same clamp,
+     same ratio) so the two pieces of text land at an identical rendered
+     size — required for the intro-to-hero handoff to read as one wordmark
+     changing color in place rather than two different sizes swapping. */
+  font-size: clamp(3.2rem, 12vw, 8.8rem);
+  letter-spacing: 0.02em;
+  line-height: 0.98;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #f0e6c8 0%, #c2a05f 20%, #7d6a4a 38%, #544732 55%, #7d6a4a 72%, #c2a05f 90%, #f0e6c8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 12px 30px rgba(60, 45, 20, 0.22))
+    drop-shadow(0 2px 6px rgba(40, 30, 15, 0.18));
+}
+
+/* Vignette overlay */
+.hero-vignette {
+  z-index: 8;
+}
+
+/* ---------------------------------- Entrance Transitions ----------------------------------
+   Everything starts hidden/scaled for the GSAP entrance choreography. If GSAP fails,
+   these CSS fallbacks will automatically reveal elements gracefully after a short delay. */
+.hero-wordmark,
+.hero-building,
+.hero-layer-clouds-far,
+.hero-clouds-back,
+.hero-clouds-front {
+  opacity: 0;
+  transition: opacity 1.5s var(--ease);
+}
+
+.hero-scene.is-ready .hero-wordmark,
+.hero-scene.is-ready .hero-building,
+.hero-scene.is-ready .hero-layer-clouds-far,
+.hero-scene.is-ready .hero-clouds-back,
+.hero-scene.is-ready .hero-clouds-front {
+  opacity: 1;
+}
+
+/* Plain fade for the wordmark reveal — no scale change, so it reads as
+   staying put in place rather than growing in (matters most for the
+   intro-title handoff, which crossfades color at a fixed position/size). */
+.hero-wordmark-glass {
+  opacity: 0;
+  transition: opacity 1.8s var(--ease);
+}
+.hero-scene.is-ready .hero-wordmark-glass {
+  opacity: 1;
+}
+
+/* ---------------------------------- Cloud-veil seam (next section) ----------------------------------
+   Lives in .event-section (see index.html), not the hero — reuses the same
+   cloud-bank cutout, heavily blurred and masked to a soft band, straddling
+   that section's top edge. .event-section is deliberately NOT overflow:hidden
+   so the top portion of this bleeds upward and paints over the hero's own
+   tail end (this section is the next sibling, painted after/on top of it in
+   normal stacking) — that's what sells the "merge," not a hard section cut. */
+.event-section {
+  position: relative;
+}
+.event-section .container {
+  position: relative;
+  z-index: 2;
+}
+.event-cloud-veil {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 190%;
+  max-width: none;
+  /* -74% here is relative to THIS element's own (rendered) height, which is
+     what puts most of it above the section, straddling the seam — a plain
+     `top` percentage is relative to the CONTAINING BLOCK's height instead
+     (the whole section), which is a completely different, much larger
+     number and pushes it entirely out of view. Keep this static (js/hero.js
+     only ever animates this element's opacity, never its transform) — GSAP
+     takes full ownership of transform the moment anything touches it,
+     silently discarding whatever offset was authored here in CSS instead of
+     adding to it, which would undo this positioning the instant it ran. */
+  transform: translate(-50%, -74%);
+  pointer-events: none;
+  z-index: 1;
+  filter: blur(22px);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .95) 40%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .95) 40%, transparent 100%);
+}
+.event-cloud-veil img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------------------------------- Responsive Adaptations ----------------------------------
+   No breakpoint overrides for .hero-wordmark-glass's font-size: it must stay
+   on the exact same clamp() formula as .intro-title at every viewport width
+   for the intro-to-hero handoff to land at a matching size. */
+
+/* Reduced Motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  .hero-wordmark-glass,
+  .hero-layer-clouds-far .hero-wisp,
+  .hero-building,
+  .hero-clouds-back,
+  .hero-clouds-front,
+  .hero-camera {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

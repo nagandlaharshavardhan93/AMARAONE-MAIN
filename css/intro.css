@@ -1,0 +1,145 @@
+/* ==========================================================================
+   Bhumi Pooja Invitation — Opening Introduction Banner
+   Pure typography on a plain premium paper background — no photo, no
+   kalasam, no line-art, no ribbon. Just "Sandhatri Group" / "Amara One" /
+   tagline, gold-embossed, exactly like the reference invitation card. Plays
+   once, auto-dismisses on a timer (js/intro.js, GSAP), no button, no user
+   interaction. Sits above the preloader (z-index 10000).
+   ========================================================================== */
+
+html.intro-lock,
+html.intro-lock body{
+  overflow:hidden;
+  height:100%;
+}
+
+.intro-screen{
+  position:fixed; inset:0; z-index:10000;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+  /* Defaults to visible on purpose: js/intro.js immediately drives this to 0
+     then animates it back in. If JS ever fails to run at all, this degrades
+     to a static (harmless) splash rather than an invisible overlay that
+     silently blocks every click on the site forever. */
+  opacity:1;
+}
+
+/* Background paper + grain — a dedicated layer (not the .intro-screen
+   element itself) so js/intro.js can fade just the backdrop out at the end
+   while the title crossfades into the hero's wordmark in place on top. */
+.intro-bg{
+  position:absolute; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 1100px 800px at 12% -6%, rgba(255,251,240,.95), transparent 62%),
+    radial-gradient(ellipse 700px 600px at 100% 100%, rgba(217,184,118,.16), transparent 60%),
+    linear-gradient(160deg, var(--ivory) 0%, var(--cream) 45%, var(--cream-deep) 100%);
+}
+.intro-bg::before{
+  content:'';
+  position:absolute; inset:0; pointer-events:none;
+  opacity:.045;
+  mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+.intro-content{
+  position:relative; z-index:1;
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  max-width:900px; width:100%;
+  padding:32px;
+}
+
+.intro-el{
+  opacity:0; transform:translateY(16px);
+}
+/* No-GSAP fallback only — the normal path animates .intro-el via
+   gsap.to()/.set() directly in js/intro.js with no CSS transition involved,
+   so it never fights this. Engaged only when js/intro.js detects GSAP
+   failed to load and adds .no-gsap alongside .is-active. */
+.intro-screen.no-gsap .intro-el{
+  transition:opacity 1s var(--ease), transform 1s var(--ease);
+}
+.intro-screen.no-gsap.is-active .intro-el{
+  opacity:1; transform:translateY(0);
+}
+
+.intro-eyebrow{
+  display:flex; align-items:center; gap:16px;
+  font-family:var(--sans); font-size:clamp(12px,1.6vw,15px);
+  letter-spacing:.34em; text-transform:uppercase;
+  color:var(--gold-deep); margin:0 0 34px;
+}
+.intro-eyebrow::before, .intro-eyebrow::after{
+  content:''; width:48px; height:1px;
+  background:linear-gradient(90deg, transparent, var(--gold));
+}
+.intro-eyebrow::after{ background:linear-gradient(90deg, var(--gold), transparent); }
+
+.intro-title{
+  margin:0; line-height:.98;
+  font-family:var(--serif); font-weight:800;
+  font-size:clamp(3.2rem, 12vw, 8.8rem);
+  letter-spacing:.02em;
+  /* Matches the hero wordmark's own all-caps treatment exactly — the
+     handoff at the end reads as one piece of text changing color, not two
+     different pieces of text (mixed-case vs. caps) swapping. */
+  text-transform:uppercase;
+  position:relative;
+  /* Visible glyph ink only occupies roughly the middle 28%-75% of this box
+     (confirmed with a hard-stop RGB-band diagnostic) — everything above/
+     below that is invisible ascender/descender space, so the dark tone
+     needs to commit across most of that middle stretch, not sit in a thin
+     band, or it reads as flat gold instead of embossed metal. */
+  background:linear-gradient(180deg, #fef6e0 0%, #d9a94a 20%, #6b4f24 38%, #3a2a10 55%, #6b4f24 72%, #d9a94a 90%, #fef6e0 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  /* Minimal on purpose — confirmed by A/B testing that any real blur/glow
+     here floods light back over the gradient fill and washes the whole
+     thing out to flat pale gold. The gradient alone already does the
+     embossed-metal work; this is just enough for a slight contact shadow. */
+  text-shadow: 0 3px 3px rgba(40,26,10,.35);
+}
+.intro-title-sheen{
+  position:absolute; inset:0;
+  font:inherit; letter-spacing:inherit;
+  background:linear-gradient(115deg, transparent 40%, rgba(255,255,255,.85) 50%, transparent 60%);
+  background-size:260% 100%;
+  background-position:130% 0;
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  mix-blend-mode:overlay;
+  pointer-events:none;
+}
+.intro-screen.is-active .intro-title-sheen{
+  animation:introSheen 6.5s ease-in-out 1.9s infinite;
+}
+
+.intro-divider{
+  display:flex; align-items:center; gap:14px;
+  margin:30px 0 26px; color:var(--gold);
+}
+.intro-divider span{ width:64px; height:1px; background:linear-gradient(90deg, transparent, var(--gold)); }
+.intro-divider span:last-child{ background:linear-gradient(90deg, var(--gold), transparent); }
+.intro-divider i{ width:7px; height:7px; background:var(--gold); transform:rotate(45deg); display:block; flex-shrink:0; }
+
+.intro-tagline{
+  margin:0;
+  font-family:var(--sans); font-size:clamp(12px,1.7vw,16px);
+  letter-spacing:.3em; text-transform:uppercase;
+  color:var(--gold-deep);
+}
+
+@keyframes introSheen{
+  0%, 8%{ background-position:130% 0; }
+  38%, 100%{ background-position:-40% 0; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .intro-screen{ transition:opacity .5s ease; }
+  .intro-screen.is-active .intro-title-sheen{ animation:none; }
+}
+
+@media (max-width:560px){
+  .intro-content{ padding:24px; }
+  .intro-eyebrow{ gap:10px; margin-bottom:24px; }
+  .intro-eyebrow::before, .intro-eyebrow::after{ width:28px; }
+  .intro-divider{ margin:22px 0 20px; }
+}
