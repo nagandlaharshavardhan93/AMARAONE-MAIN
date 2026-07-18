@@ -10,21 +10,25 @@
                              background behind the tower. Clouds stay put,
                              grounded, for this whole phase.
      Phase B (progress ~0.55 → 1) — once the building has grown and the
-                             wordmark has receded, the cloud bank (front
-                             nearer, back further) rises and fades, clearing
-                             the tower's base before the pin releases into
-                             the next section (which picks the clouds back
-                             up as a soft blurred seam — see .event-cloud-veil
-                             below and in css/hero.css).
+                             wordmark has receded, the cloud bank (three
+                             layers — back/mid/front — for volume and depth)
+                             rises and fades together, clearing the tower's
+                             base before the pin releases into the next
+                             section (which picks the clouds back up as a
+                             soft blurred seam — see .event-cloud-veil below
+                             and in css/hero.css).
    The camera itself (sky + everything) pans/zooms continuously across the
    whole 0→1 range underneath both phases.
    This mirrors the pinned-chapter pattern used elsewhere in js/animations.js
    (trigger/pin/scrub/anticipatePin), kept separate here since the hero has
    its own dedicated controller by design.
 
-   Mobile/narrow viewports (<820px) skip the pin entirely — same reasoning
-   documented in animations.js: scroll-jacking fights the address bar on
-   small touch viewports. Mobile instead gets a one-shot load-in settle.
+   Mobile/narrow viewports (<820px) skip the PIN specifically — pin:true
+   fights the dynamic address-bar resize on mobile browsers (same reasoning
+   documented in animations.js) — but still get the same building-grows /
+   wordmark-recedes / clouds-part choreography, just scrubbed against the
+   hero's own natural un-pinned scroll-through (exactly one viewport height,
+   its min-height:100vh) instead of an artificially reserved pinned range.
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -56,6 +60,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var building = document.querySelector('.hero-building');
   var buildingImg = document.querySelector('.hero-building-img');
   var cloudsBack = document.querySelector('.hero-clouds-back');
+  var cloudsMid = document.querySelector('.hero-clouds-mid');
   var cloudsFront = document.querySelector('.hero-clouds-front');
   var eventVeil = document.querySelector('.event-cloud-veil');
   // If the intro banner is present, IT owns the wordmark's reveal — it
@@ -86,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // two tweens on the same property; the scrub timeline's own pre-start
   // render would win and silently cancel the entrance fade, leaving them
   // stuck invisible.
-  gsap.set([cloudsBack, cloudsFront], { opacity: 1 });
+  gsap.set([cloudsBack, cloudsMid, cloudsFront], { opacity: 1 });
 
   // Trigger is-ready class to activate static fallback triggers
   scene.classList.add('is-ready');
@@ -101,17 +106,19 @@ document.addEventListener('DOMContentLoaded', function () {
     entranceTimeline.to(wordmark, { opacity: 1, duration: 1.8 }, 0.25);
   }
 
-  // ---------------------------------- Cinematic pinned camera (desktop only) ----------------------------------
-  if (isDesktop() && camera) {
-    gsap.timeline({
-      scrollTrigger: {
-        trigger: hero,
-        start: 'top top',
-        end: '+=220%',
-        pin: true,
-        scrub: 1,
-        anticipatePin: 1
-      },
+  // ---------------------------------- Cinematic camera (all viewports) ----------------------------------
+  // Same tween content either way; only the ScrollTrigger wrapper differs
+  // (pinned + reserved 220vh on desktop vs. scrubbed over the hero's own
+  // natural height on mobile — see the file header). Building this once and
+  // handing it whichever scrollTrigger config applies keeps the two paths
+  // from silently drifting apart.
+  if (camera) {
+    // paused: true — without it this would autoplay its own ~2.8s duration
+    // immediately on load (a visible flash of the whole sequence) before
+    // either ScrollTrigger below gets a chance to take over and drive its
+    // progress from scroll position instead.
+    var heroTimeline = gsap.timeline({
+      paused: true,
       defaults: { ease: 'power2.inOut' }
     })
       // Smooth upward camera movement — the whole scene drifts up together,
@@ -140,14 +147,41 @@ document.addEventListener('DOMContentLoaded', function () {
       // --- Phase B (~0.55 → 1): cloud bank parts and rises, clearing the
       // building's base — starts only once phase A is essentially done, so
       // the growth/recede and the cloud-clearing read as two clear beats
-      // rather than one blurred-together motion. Front (nearer) layer moves
-      // further than the back layer for a touch of depth, and both clear out
-      // before the pin releases so the hand-off to .event-cloud-veil (next
-      // section) picks them up rather than overlapping mid-fade.
-      .to(cloudsFront, { y: -360, duration: .42, force3D: true }, .58)
+      // rather than one blurred-together motion. All three layers rise and
+      // fade together (front nearest/furthest travel, back slowest/least),
+      // and all clear out before the scroll-through ends so the hand-off to
+      // .event-cloud-veil (next section) picks them up rather than
+      // overlapping mid-fade.
+      .to(cloudsFront, { y: -380, duration: .42, force3D: true }, .58)
       .to(cloudsFront, { opacity: 0, duration: .4, ease: 'power1.in' }, .62)
-      .to(cloudsBack, { y: -260, duration: .38, force3D: true }, .62)
+      .to(cloudsMid, { y: -300, duration: .4, force3D: true }, .60)
+      .to(cloudsMid, { opacity: 0, duration: .38, ease: 'power1.in' }, .65)
+      .to(cloudsBack, { y: -220, duration: .38, force3D: true }, .62)
       .to(cloudsBack, { opacity: 0, duration: .35, ease: 'power1.in' }, .68);
+
+    if (isDesktop()) {
+      heroTimeline.scrollTrigger = ScrollTrigger.create({
+        animation: heroTimeline,
+        trigger: hero,
+        start: 'top top',
+        end: '+=220%',
+        pin: true,
+        scrub: 1,
+        anticipatePin: 1
+      });
+    } else {
+      // No pin — the hero just scrolls past normally (its own natural
+      // min-height:100vh) while this timeline scrubs across that same
+      // distance, so the address bar never has a pinned/frozen viewport to
+      // fight with.
+      heroTimeline.scrollTrigger = ScrollTrigger.create({
+        animation: heroTimeline,
+        trigger: hero,
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 1
+      });
+    }
   }
 
   // ---------------------------------- Cloud-veil hand-off (all viewports) ----------------------------------

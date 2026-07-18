@@ -3,10 +3,9 @@
    A premium, full-bleed cinematic hero section.
    Layers are arranged from back to front:
      1. Plain daytime blue sky gradient, full-bleed
-     2. Slow-drifting ambient cloud wisps
-     3. Giant white/light-gold backdrop wordmark ("AMARA ONE")
-     4. Amara One building cutout, anchored to the bottom
-     5. Cloud bank (back + front) covering the building's base, rising and
+     2. Giant embossed gold-foil wordmark ("AMARA ONE")
+     3. Amara One building cutout, anchored to the bottom
+     4. Cloud bank (back + front) covering the building's base, rising and
         fading on scroll to reveal it (see js/hero.js)
    ========================================================================== */
 
@@ -60,50 +59,20 @@
   will-change: transform;
 }
 
-/* Drifting ambient wisps, high in the sky — thin, mostly-transparent cloud
-   cutouts (real alpha, procedurally rendered) rather than a flat gradient. */
-.hero-wisp {
-  position: absolute;
-  pointer-events: none;
-  height: auto;
-  opacity: 0.8;
-  filter: blur(1px);
-  will-change: transform;
-}
-
-/* Slow horizontal drift animations for cloud layers */
-@keyframes cloudDriftSlow {
-  0% { transform: translateX(0) translateY(0); }
-  50% { transform: translateX(30px) translateY(-5px); }
-  100% { transform: translateX(0) translateY(0); }
-}
-@keyframes cloudDriftMedium {
-  0% { transform: translateX(0) translateY(0); }
-  50% { transform: translateX(-40px) translateY(8px); }
-  100% { transform: translateX(0) translateY(0); }
-}
-
-.hero-layer-clouds-far .hero-wisp:nth-of-type(1) {
-  animation: cloudDriftSlow 24s ease-in-out infinite;
-}
-.hero-layer-clouds-far .hero-wisp:nth-of-type(2) {
-  animation: cloudDriftMedium 28s ease-in-out infinite;
-  animation-delay: -5s;
-}
-
-/* Stacking order (back to front): sky (0) < ambient wisps (1) < wordmark (2)
-   < building (3) < cloud bank back (4) < cloud bank front (5). The building
-   sits in FRONT of the wordmark (so "AMARA ONE" reads as sitting behind the
-   tower, its middle letters occluded by the silhouette) but BEHIND both
-   cloud-bank layers, so the near clouds cover its base — the tower reads as
-   rising up out of the clouds. */
-.hero-layer-clouds-far { z-index: 1; }
+/* Stacking order (back to front): sky (0) < wordmark (2) < building (3) <
+   cloud bank back (4) < mid (5) < front (6). The building sits in FRONT of
+   the wordmark (so "AMARA ONE" reads as sitting behind the tower, its middle
+   letters occluded by the silhouette) but BEHIND all three cloud-bank
+   layers, so the near clouds cover its base — the tower reads as rising up
+   out of a full, voluminous cloud sea rather than a thin band. */
 .hero-building { z-index: 3; }
 .hero-clouds-back { z-index: 4; }
-.hero-clouds-front { z-index: 5; }
+.hero-clouds-mid { z-index: 5; }
+.hero-clouds-front { z-index: 6; }
 
 .hero-building,
 .hero-clouds-back,
+.hero-clouds-mid,
 .hero-clouds-front {
   display: flex;
   align-items: flex-end;
@@ -136,12 +105,17 @@
   flex-shrink: 0;
 }
 .hero-clouds-back .hero-cloud-bank-img {
-  transform: translateY(38%);
-  opacity: 0.92;
+  transform: translateY(40%);
+  opacity: 0.85;
+}
+.hero-clouds-mid .hero-cloud-bank-img {
+  width: 155%;
+  transform: translateY(34%);
+  opacity: 0.94;
 }
 .hero-clouds-front .hero-cloud-bank-img {
-  width: 165%;
-  transform: translateY(30%);
+  width: 172%;
+  transform: translateY(26%);
 }
 
 /* Giant backdrop wordmark. top:22% is its final resting spot in the hero's
@@ -165,11 +139,15 @@
   will-change: transform;
 }
 
-/* Same embossed cream/gold/brown family as .intro-title (see intro.css),
-   just duller/lower-contrast — a muted echo of the opening page's title
-   rather than an exact match, since it's on a similarly light background
-   here and needs to read as its own, quieter version. */
+/* Polished 3D gold-foil plaque, matching the reference card art (sampled
+   directly from it): a diagonal light source (bright cream-gold highlight
+   top-left, rich amber body, deep bronze-black shadow bottom-right) rather
+   than the flatter top-to-bottom emboss used before, plus a moving sheen
+   sweep (.hero-wordmark-sheen below) for the glossy/polished quality — and a
+   real cast shadow (not the minimal contact shadow used before) since this
+   reference reads as gold sitting ON TOP of the paper, not pressed into it. */
 .hero-wordmark-glass {
+  position: relative;
   display: inline-block;
   font-family: var(--serif);
   font-weight: 800;
@@ -181,13 +159,63 @@
   letter-spacing: 0.02em;
   line-height: 0.98;
   white-space: nowrap;
-  background: linear-gradient(180deg, #f0e6c8 0%, #c2a05f 20%, #7d6a4a 38%, #544732 55%, #7d6a4a 72%, #c2a05f 90%, #f0e6c8 100%);
+  background: linear-gradient(125deg,
+    #fdf3d9 0%,
+    #f6d979 14%,
+    #d9a441 30%,
+    #a06d1f 46%,
+    #5c3a12 60%,
+    #2e1a08 70%,
+    #5c3a12 80%,
+    #d9a441 90%,
+    #fdf3d9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter:
-    drop-shadow(0 12px 30px rgba(60, 45, 20, 0.22))
-    drop-shadow(0 2px 6px rgba(40, 30, 15, 0.18));
+    drop-shadow(0 10px 18px rgba(40, 26, 10, 0.4))
+    drop-shadow(0 2px 4px rgba(40, 26, 10, 0.3));
+}
+
+/* Moving highlight sweep — same technique as .intro-title-sheen (see
+   intro.css): a duplicate of the text, absolutely stacked on top, with a
+   diagonal white band that slides across on a loop. mix-blend-mode:overlay
+   lightens the gold it crosses without ever flattening it to solid white. */
+.hero-wordmark-sheen {
+  position: absolute;
+  inset: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .85) 50%, transparent 60%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.hero-scene.is-ready .hero-wordmark-sheen {
+  animation: heroWordmarkSheen 6.5s ease-in-out 2.5s infinite;
+}
+@keyframes heroWordmarkSheen {
+  0%, 8% { background-position: 130% 0; }
+  38%, 100% { background-position: -40% 0; }
+}
+
+/* Sandhatri Group seal — sits in the gap between the wordmark and the
+   building's roofline (see index.html), roughly centered between the two. */
+.hero-logo {
+  z-index: 2;
+}
+.hero-logo-img {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(64px, 7vw, 120px);
+  height: auto;
+  filter: drop-shadow(0 8px 16px rgba(40, 26, 10, 0.35));
 }
 
 /* Vignette overlay */
@@ -199,18 +227,20 @@
    Everything starts hidden/scaled for the GSAP entrance choreography. If GSAP fails,
    these CSS fallbacks will automatically reveal elements gracefully after a short delay. */
 .hero-wordmark,
+.hero-logo,
 .hero-building,
-.hero-layer-clouds-far,
 .hero-clouds-back,
+.hero-clouds-mid,
 .hero-clouds-front {
   opacity: 0;
   transition: opacity 1.5s var(--ease);
 }
 
 .hero-scene.is-ready .hero-wordmark,
+.hero-scene.is-ready .hero-logo,
 .hero-scene.is-ready .hero-building,
-.hero-scene.is-ready .hero-layer-clouds-far,
 .hero-scene.is-ready .hero-clouds-back,
+.hero-scene.is-ready .hero-clouds-mid,
 .hero-scene.is-ready .hero-clouds-front {
   opacity: 1;
 }
@@ -271,14 +301,59 @@
 /* ---------------------------------- Responsive Adaptations ----------------------------------
    No breakpoint overrides for .hero-wordmark-glass's font-size: it must stay
    on the exact same clamp() formula as .intro-title at every viewport width
-   for the intro-to-hero handoff to land at a matching size. */
+   for the intro-to-hero handoff to land at a matching size.
+
+   819px matches js/hero.js's own isDesktop() cutoff (<820px skips the pinned
+   scroll camera entirely) so the CSS layout and the JS behavior switch over
+   at the same point. */
+@media (max-width: 819px) {
+  /* Full-bleed on mobile — the 64vw desktop cap (tuned for a much wider,
+     shorter viewport) leaves large empty gutters on a narrow phone screen
+     and reads as small/sparse rather than a hero image. */
+  .hero-building-img {
+    width: min(760px, 94vw);
+  }
+
+  /* "AMARA ONE" can't stay on one line here the way it does on desktop —
+     even at this clamp's minimum size it's wider than most phone viewports.
+     .intro-title (css/intro.css) has no nowrap rule and already wraps
+     naturally at narrow widths; this has to do the same or the intro-to-hero
+     handoff lands as one wrapped line crossfading into one clipped line. */
+  .hero-wordmark-glass {
+    white-space: normal;
+    text-align: center;
+    max-width: 92vw;
+  }
+
+  /* Cloud banks: height-based instead of width-based here. These images are
+     wide/short (~4-5:1) — sized as a % of viewport WIDTH like the desktop
+     rule above, a narrow/tall phone viewport gives a proportionally tiny
+     height (verified: ~120-160px tall on a 387×839 screen, an ~18% sliver
+     instead of a real cloud bank). Driving off vh instead keeps a consistent,
+     substantial vertical presence regardless of how narrow the screen is;
+     width:auto follows the image's own aspect ratio, which stays comfortably
+     wider than any phone viewport at these heights. */
+  .hero-cloud-bank-img {
+    width: auto;
+    max-width: none;
+    height: 34vh;
+  }
+  .hero-clouds-mid .hero-cloud-bank-img {
+    height: 38vh;
+  }
+  .hero-clouds-front .hero-cloud-bank-img {
+    height: 44vh;
+  }
+}
 
 /* Reduced Motion overrides */
 @media (prefers-reduced-motion: reduce) {
   .hero-wordmark-glass,
-  .hero-layer-clouds-far .hero-wisp,
+  .hero-wordmark-sheen,
+  .hero-logo,
   .hero-building,
   .hero-clouds-back,
+  .hero-clouds-mid,
   .hero-clouds-front,
   .hero-camera {
     transition: none !important;

@@ -95,13 +95,6 @@
         <div class="hero-sky-img" style="width: 100%; height: 100%; position: absolute; inset: 0;"></div>
       </div>
 
-      <!-- Drifting ambient wisps, high in the sky -->
-      <div class="hero-layer hero-layer-clouds-far" data-depth=".2" style="position: absolute; inset: 0;">
-        <img class="hero-wisp" src="assets/images/cloud-wisp-a.png" alt="" style="top: 8%; left: 2%; width: 30%; max-width: 460px;">
-        <img class="hero-wisp" src="assets/images/cloud-wisp-b.png" alt="" style="top: 17%; right: 4%; width: 26%; max-width: 400px; transform: scaleX(-1);">
-        <img class="hero-wisp" src="assets/images/cloud-wisp-a.png" alt="" style="top: 3%; right: 24%; width: 18%; max-width: 260px; opacity: .6;">
-      </div>
-
       <!-- Building — rendered cutout, anchored to the bottom of the scene,
            sitting above the sky/far wisps but behind the cloud bank below,
            so the near clouds cover its base as if it rises out of them. -->
@@ -111,17 +104,32 @@
 
       <!-- Backdrop Giant Wordmark -->
       <div class="hero-wordmark" data-depth=".25">
-        <span class="hero-wordmark-glass">AMARA ONE</span>
+        <span class="hero-wordmark-glass">AMARA ONE
+          <span class="hero-wordmark-sheen" aria-hidden="true">AMARA ONE</span>
+        </span>
       </div>
 
-      <!-- Cloud bank, behind the front bank — sits low at rest, rises and
-           fades as you scroll through the pinned hero (see js/hero.js).
-           Real photographic-style cutouts (procedurally rendered, true
-           alpha) rather than the old CSS gradient puffs or the originally
-           supplied cloud PNGs, which had a checkerboard baked into their
-           pixels instead of real transparency. -->
+      <!-- Sandhatri Group seal — sits in the gap between the wordmark and
+           the building's roofline. -->
+      <div class="hero-layer hero-logo" data-depth=".2">
+        <img src="assets/images/logo-seal.png" alt="Sandhatri Group" class="hero-logo-img">
+      </div>
+
+      <!-- Cloud bank — three layers (back/mid/front) for depth and volume,
+           all rising + fading together as you scroll through the pinned hero
+           (see js/hero.js). Real photographic-style cutouts (procedurally
+           rendered, true alpha) rather than the old CSS gradient puffs or
+           the originally supplied cloud PNGs, which had a checkerboard baked
+           into their pixels instead of real transparency. -->
       <div class="hero-layer hero-clouds-back">
         <img src="assets/images/cloud-bank-back.png" alt="" class="hero-cloud-bank-img">
+      </div>
+
+      <!-- Middle bank — fills the depth between back and front so the base
+           reads as one continuous, voluminous cloud sea rather than two
+           thin bands. -->
+      <div class="hero-layer hero-clouds-mid">
+        <img src="assets/images/cloud-bank-mid.png" alt="" class="hero-cloud-bank-img">
       </div>
 
       <!-- Cloud bank, nearest layer — covers the building's base so it
